@@ -51,6 +51,7 @@ nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;paddin
 <main id="app"></main>
 <nav><button data-a="tab" data-v="home"><b>🏠</b>Beranda</button><button data-a="tab" data-v="learn"><b>📚</b>Belajar</button><button data-a="tab" data-v="vocab"><b>📖</b>Kosakata</button><button data-a="tab" data-v="speak"><b>🎤</b>Bicara</button><button data-a="tab" data-v="quiz"><b>🧩</b>Kuis</button><button data-a="tab" data-v="me"><b>👤</b>Profil</button></nav>
 <div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),sh=a=>[...a].sort(()=>Math.random()-.5);
 const LG={zh:'zh-CN',en:'en-US'},LN={zh:'Bahasa Mandarin 中文',en:'Bahasa Inggris'};
@@ -112,7 +113,7 @@ en:[{t:'Memperkenalkan diri',s:[['Hi! My name is Emma. What is your name?','','H
 const DEF=()=>({lang:'zh',learned:{},done:{},hist:[],scores:[],st:{n:0,last:''},td:{d:'',c:0},goal:10}),KEY='linguamaster.v1';
 let S=DEF();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const V={tab:'home',les:null,cat:'all',sub:'say',si:0,cv:null,res:'',rs:0,ms:[],op:null,st:0,fb:'',dn:0};let Q=null;
+const V={tab:'home',les:null,cat:'all',sub:'say',si:0,cv:null,res:'',rs:0,ms:[],op:null,st:0,fb:'',dn:0,wi:0,ci:0,sp:''};let HW=null;let Q=null;
 const day=o=>new Date(Date.now()+(o||0)*864e5).toLocaleDateString('sv'),dc=()=>S.td.d==day()?S.td.c:0,streak=()=>S.st.last==day()||S.st.last==day(-1)?S.st.n:0;
 function act(n,m){const t=day();if(S.td.d!=t)S.td={d:t,c:0};if(S.st.last!=t){S.st.n=S.st.last==day(-1)?S.st.n+1:1;S.st.last=t}S.td.c+=n;if(m){S.hist.unshift({t:Date.now(),m});S.hist=S.hist.slice(0,40)}save()}
 const fc=n=>n<100?'#ef4444':n<200?'#a855f7':n<500?'#6d28d9':'#3b82f6';
@@ -125,7 +126,7 @@ function say(t,slow){if(!('speechSynthesis' in window))return toast('Suara tidak
 const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t),vs=ss.getVoices();u.lang=LG[S.lang];u.rate=slow?.5:.85;
 const v=vs.find(x=>x.lang.replace('_','-')==u.lang)||vs.find(x=>x.lang.slice(0,2)==u.lang.slice(0,2));if(v)u.voice=v;else if(vs.length)toast('Suara '+LN[S.lang]+' belum terpasang. Pasang di Pengaturan HP > Bahasa > Output text-to-speech.');
 u.onerror=()=>toast('Suara gagal diputar. Periksa volume dan data suara.');ss.cancel();ss.speak(u)}
-const wc=w=>{const z=S.lang=='zh';return `<div class="card"><div class="r"><div><div class="big">${esc(w.w)}</div><div class="ph">${z?pyc(w.p):esc(w.p)}</div><div class="id">${esc(w.i)}</div></div>${ab(w.w)}</div><div class="gd">💡 Cara baca: <b>${esc(w.g)}</b></div><div class="ex"><div class="r"><div><b>${esc(w.e)}</b>${z?`<br><span class="ph">${pyc(w.ep)}</span>`:''}<br><span class="id">${esc(w.ei)}</span></div>${ab(w.e)}</div></div></div>`};
+const wc=w=>{const z=S.lang=='zh';return `<div class="card"><div class="r"><div><div class="big">${esc(w.w)}</div><div class="ph">${z?pyc(w.p):esc(w.p)}</div><div class="id">${esc(w.i)}</div></div><div style="display:flex">${ab(w.w)}${z?`<button class="ic" data-a="wgo" data-v="${D.zh.indexOf(w)}" aria-label="Cara menulis">✍️</button>`:''}</div></div><div class="gd">💡 Cara baca: <b>${esc(w.g)}</b></div><div class="ex"><div class="r"><div><b>${esc(w.e)}</b>${z?`<br><span class="ph">${pyc(w.ep)}</span>`:''}<br><span class="id">${esc(w.ei)}</span></div>${ab(w.e)}</div></div></div>`};
 const TIP={zh:`<p class="mu">Nada: <b class=t1>ā</b> 1 datar tinggi · <b class=t2>á</b> 2 naik · <b class=t3>ǎ</b> 3 turun-naik · <b class=t4>à</b> 4 turun tajam · tanpa tanda = netral (ringan, pendek)</p>`,en:`<p class="mu">Huruf KAPITAL pada panduan = suku kata bertekanan (diucapkan lebih keras dan panjang).</p>`};
 const VIEWS={};
 VIEWS.home=()=>{const n=streak(),ni=CATS.findIndex(c=>!S.done[S.lang+c[0]]),p=Math.min(100,dc()/S.goal*100);
@@ -148,7 +149,14 @@ function nextAI(){const s=CV[S.lang][V.cv].s[V.st];if(!s)return V.op=null;V.ms.p
 function chat(){const L=CV[S.lang],a=AI[S.lang],z=S.lang=='zh';if(V.cv==null)return `<h3>Pilih percakapan dengan ${a.av} ${a.n}</h3>`+L.map((c,i)=>`<button class="opt" data-a="cv" data-v="${i}"><b>💬 ${c.t}</b><br><span class="mu">${c.s.length} giliran</span></button>`).join('');
 const b=m=>`<div class="bub ${m.ai?'ai':'me'}"><div class="r"><div><b>${esc(m.z)}</b>${z?`<br><span class="ph">${pyc(m.p)}</span>`:''}<br><span class="id">${esc(m.i)}</span></div>${m.ai?ab(m.z):''}</div></div>`;
 return `<button class="btn g" data-a="cvb">← Pilih percakapan</button><div class="card"><b>${a.av} ${a.n}</b> <span class="mu">· teman latihanmu · ${L[V.cv].t}</span></div>${V.ms.map(b).join('')}${V.op?`<p class="mu">Pilih balasanmu:</p>${V.op.map((o,i)=>`<div class="r"><button class="opt ${o.bad?'no':''}" data-a="pk" data-v="${i}" ${o.bad?'disabled':''}><b>${esc(o.z)}</b>${z?`<br><span class="ph">${pyc(o.p)}</span>`:''}<br><span class="id">${esc(o.i)}</span></button>${ab(o.z)}</div>`).join('')}<p style="color:var(--no)">${V.fb}</p>`:`<div class="card ctr"><div class="big">🎉</div>Percakapan selesai! Hebat.<button class="btn" data-a="cv" data-v="${V.cv}">Ulangi</button></div>`}`}
-VIEWS.speak=()=>`<div class="chips"><button class="chip ${V.sub=='say'?'on':''}" data-a="sub" data-v="say">🎤 Ucapan</button><button class="chip ${V.sub=='chat'?'on':''}" data-a="sub" data-v="chat">💬 Percakapan AI</button></div>`+(V.sub=='say'?sayV():chat());
+VIEWS.speak=()=>`<div class="chips"><button class="chip ${V.sub=='say'?'on':''}" data-a="sub" data-v="say">🎤 Ucapan</button><button class="chip ${V.sub=='chat'?'on':''}" data-a="sub" data-v="chat">💬 Percakapan AI</button><button class="chip ${V.sub=='write'?'on':''}" data-a="sub" data-v="write">✍️ Menulis</button></div>`+(V.sub=='say'?sayV():V.sub=='chat'?chat():writeV());
+const wch=()=>{const w=D.zh[V.wi%D.zh.length],c=[...w.w];return c[V.ci<c.length?V.ci:0]};
+function writeV(){const ws=D[S.lang],w=ws[V.wi%ws.length],nav=`<div class="grid"><button class="btn g" data-a="wn" data-v="-1">← Sebelumnya</button><button class="btn g" data-a="wn" data-v="1">Berikutnya →</button></div>`;
+if(S.lang=='zh'){const cs=[...w.w],ci=V.ci<cs.length?V.ci:0;return `<div class="card ctr"><div class="mu">Kata ${V.wi%ws.length+1}/${ws.length}</div><div class="ph">${pyc(w.p)}</div><div class="id">${esc(w.i)}</div><div class="chips" style="justify-content:center">${cs.map((c,i)=>`<button class="chip ${i==ci?'on':''}" data-a="wch" data-v="${i}">${c}</button>`).join('')}</div><div id="hw" style="width:260px;height:260px;margin:0 auto;border:2px dashed var(--bd);border-radius:16px;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:50% 50%;touch-action:none"></div></div><div class="grid"><button class="btn" data-a="wanim">▶ Lihat urutan</button><button class="btn" data-a="wprac">✏️ Latihan menulis</button></div>${nav}<p class="mu">Tulis dari atas ke bawah dan dari kiri ke kanan. Goresan yang salah akan ditandai.</p>`}
+return `<div class="card ctr"><div class="mu">Dengarkan, lalu tulis dalam bahasa Inggris</div><div class="id" style="margin:8px 0">${esc(w.i)}</div><div style="display:flex;justify-content:center">${ab(w.w)}</div><input id="sp" class="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ketik di sini" style="margin-top:12px"><button class="btn" data-a="spc">Periksa</button><div id="spr">${V.sp}</div></div>${nav}`}
+function initW(){const el=$('#hw');if(!el)return;HW=null;const msg=t=>el.innerHTML=`<p class="mu" style="padding:24px 12px">${t}</p>`;
+if(typeof HanziWriter=='undefined')return msg('Library menulis belum termuat. Sambungkan internet lalu buka ulang aplikasi.');
+HW=HanziWriter.create(el,wch(),{width:260,height:260,padding:12,strokeColor:'#3b6cf6',radicalColor:'#8b5cf6',outlineColor:'#aab2e0',highlightColor:'#16a34a',drawingColor:'#3b6cf6',strokeAnimationSpeed:1,delayBetweenStrokes:250,onLoadCharDataError:()=>msg('Data goresan gagal dimuat. Periksa internet (hanya perlu saat pertama kali).')});HW.animateCharacter()}
 const QT=[['mix','🎲','Campuran','Semua jenis soal'],['mc','🔤','Pilihan ganda','Pilih arti kata'],['match','🔗','Cocokkan kata','Pasangkan kata dan arti'],['order','🧱','Susun kalimat','Urutkan kata'],['listen','👂','Dengar lalu pilih','Pilih kata dari audio'],['sound','🔊','Tebak dari suara','Dengar, pilih artinya']];
 VIEWS.quiz=()=>Q?qv():`<h2>Kuis ${LN[S.lang]}</h2>`+QT.map(t=>`<button class="opt" data-a="qs" data-v="${t[0]}"><b>${t[1]} ${t[2]}</b><br><span class="mu">${t[3]}</span></button>`).join('');
 function mk(w,t,ps){const all=D[S.lang],o=(k,f)=>sh([w,...sh(all.filter(x=>x!=w&&x[k]!=w[k])).slice(0,3)]).map(x=>({l:f(x),ok:x==w})),z=S.lang=='zh';
@@ -178,8 +186,12 @@ return `<h2>Profil & Progres · ${LN[S.lang]}</h2><div class="card"><div class="
 <div class="card"><b>Target harian (jawaban/aktivitas)</b><div class="chips">${[5,10,20].map(g=>`<button class="chip ${S.goal==g?'on':''}" data-a="goal" data-v="${g}">${g}</button>`).join('')}</div></div>
 <div class="card"><b>Riwayat belajar</b>${S.hist.length?S.hist.slice(0,12).map(h=>`<div class="mu" style="padding:5px 0;border-bottom:1px solid var(--bd)">${new Date(h.t).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})} · ${esc(h.m)}</div>`).join(''):'<p class="mu">Belum ada riwayat. Mulai belajar!</p>'}</div>
 <button class="btn ${V.rs?'on':'g'}" data-a="rs">${V.rs?'Ketuk lagi untuk menghapus semua progres':'Reset progres'}</button>`};
-const A={tab:v=>{V.tab=v;V.les=null;render(1)},go:v=>{if(v=='chat'){V.tab='speak';V.sub='chat';V.cv=null}else V.tab=v;render(1)},
-lang:v=>{S.lang=v;save();Q=null;V.les=null;V.cv=null;V.si=0;V.res='';render(1)},sub:v=>{V.sub=v;V.cv=null;render()},cat:v=>{V.cat=v;render()},
+const A={wgo:v=>{V.wi=+v;V.ci=0;V.tab='speak';V.sub='write';render(1)},wch:v=>{V.ci=+v;render()},wn:v=>{const n=D[S.lang].length;V.wi=(V.wi+ +v+n)%n;V.ci=0;V.sp='';render()},
+wanim:()=>HW&&HW.animateCharacter(),
+wprac:()=>{if(!HW)return toast('Data goresan belum termuat');const c=wch();toast('Tulis dengan jarimu mengikuti urutan goresan');HW.quiz({onComplete:s=>{toast(s.totalMistakes?`Selesai dengan ${s.totalMistakes} kesalahan. Ulangi agar lebih rapi.`:'Sempurna, tanpa kesalahan! 🎉');act(1,'Latihan menulis: '+c)}})},
+spc:()=>{const w=D.en[V.wi%D.en.length],n=s=>s.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim(),ok=n($('#sp').value)==n(w.w);V.sp=ok?'<p style="color:var(--ok)"><b>✅ Benar!</b></p>':`<p style="color:var(--no)"><b>❌ Belum tepat.</b> Jawaban: <b>${esc(w.w)}</b><br><span class="mu">${esc(n(w.w).split('').join('-'))}</span></p>`;act(1,'Latihan mengeja: '+w.w);if(ok)S.learned['en|'+w.w]=1;save();$('#spr').innerHTML=V.sp},
+tab:v=>{V.tab=v;V.les=null;render(1)},go:v=>{if(v=='chat'){V.tab='speak';V.sub='chat';V.cv=null}else V.tab=v;render(1)},
+lang:v=>{S.lang=v;save();Q=null;V.les=null;V.cv=null;V.si=0;V.res='';V.wi=0;V.ci=0;V.sp='';render(1)},sub:v=>{V.sub=v;V.cv=null;render()},cat:v=>{V.cat=v;render()},
 lesson:v=>{V.tab='learn';V.les=+v;render(1)},back:()=>{V.les=null;render(1)},say:(v,t)=>say(t),slow:(v,t)=>say(t,1),
 nx:v=>{const n=D[S.lang].length;V.si=(V.si+ +v+n)%n;V.res='';render()},chk:()=>grade($('#ti').value),
 mic:()=>{const R=SRC();if(!R)return toast('Pengenalan suara tidak didukung. Buka dengan Chrome Android atau ketik ucapanmu.');const r=new R(),b=$('#mic');r.lang=LG[S.lang];b.classList.add('on');b.textContent='🎙️ Mendengarkan… bicara sekarang';
@@ -193,7 +205,7 @@ ot:v=>{const q=Q.qs[Q.i];if(!q.fin){q.sel.push(+v);render()}},ou:v=>{const q=Q.q
 ml:v=>{Q.qs[Q.i].L=+v;render()},mr:v=>{const q=Q.qs[Q.i];if(q.L<0)return toast('Pilih kata di kiri dulu');if(+v==q.L){q.sd.push(q.L);q.L=-1;q.sd.length==q.pr.length?fin(q.er==0):render()}else{q.er++;q.L=-1;toast('Belum cocok, coba lagi');render()}},
 goal:v=>{S.goal=+v;save();render()},rs:()=>{if(!V.rs){V.rs=1;render()}else{const l=S.lang;S=DEF();S.lang=l;save();V.rs=0;Q=null;render()}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v,b.dataset.t)});
-function render(top){$('#app').innerHTML=VIEWS[V.tab]();document.querySelectorAll('[data-a=lang]').forEach(b=>b.classList.toggle('on',b.dataset.v==S.lang));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==V.tab));const q=$('#q');if(q)q.oninput=e=>$('#vl').innerHTML=vl(e.target.value);if(top)scrollTo(0,0)}
+function render(top){$('#app').innerHTML=VIEWS[V.tab]();document.querySelectorAll('[data-a=lang]').forEach(b=>b.classList.toggle('on',b.dataset.v==S.lang));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==V.tab));const q=$('#q');if(q)q.oninput=e=>$('#vl').innerHTML=vl(e.target.value);if($('#hw'))initW();if(top)scrollTo(0,0)}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
