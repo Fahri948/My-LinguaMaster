@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>LinguaMaster – Language Learning App</title>
+<meta name="claude:search" content="Aplikasi belajar Bahasa Mandarin dan Inggris untuk pemula. Berisi kosakata dengan audio dan pelafalan, latihan berbicara dengan mikrofon, percakapan dengan teman AI, kuis, dan progres belajar dengan streak api yang berubah warna. Mirip Duolingo. Tampilan biru dan ungu untuk HP.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans:wght@400;600&family=Poppins:wght@500;700&display=swap">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b6cf6">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--tx:#1b2150;--mu:#656b8f;--pr:#3b6cf6;--pu:#8b5cf6;--ok:#16a34a;--no:#e11d48;--bd:#e0e5fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1226;--card:#1a1e3a;--tx:#eceffd;--mu:#9aa1c9;--bd:#2b3060}}
+:root[data-theme=dark]{--bg:#0f1226;--card:#1a1e3a;--tx:#eceffd;--mu:#9aa1c9;--bd:#2b3060}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:400 16px/1.55 Inter,"Noto Sans SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:92px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+button,input{font-family:inherit;font-size:16px;color:inherit}
+nav button,.lang button,.chip,.btn{font-family:Poppins,"Noto Sans SC",system-ui,sans-serif;font-weight:500}
+small{font-family:"Noto Sans",Inter,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px}.logo span{background:linear-gradient(90deg,var(--pr),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lang{display:flex;background:var(--bg);border-radius:20px;padding:3px}.lang button{border:0;background:none;border-radius:17px;padding:7px 15px;color:var(--mu)}.lang .on{background:linear-gradient(135deg,var(--pr),var(--pu));color:#fff}
+main{max-width:640px;margin:0 auto;padding:18px 16px}h2,h3,.logo{font-family:Poppins,"Noto Sans SC",system-ui,sans-serif;font-weight:700}h2{font-size:22px;margin:4px 0 16px}h3{font-size:18px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(59,108,246,.07)}
+.hero{background:linear-gradient(135deg,var(--pr),var(--pu));color:#fff;border:0;box-shadow:0 8px 22px rgba(99,102,241,.35)}.hero h2{margin:0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;margin:10px 0;background:linear-gradient(135deg,var(--pr),var(--pu));color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(99,102,241,.25)}
+.btn.g{background:var(--card);color:var(--pr);border:1px solid var(--bd);box-shadow:none}.btn:disabled{opacity:.45}
+.btn.on{background:var(--no)}.btn:active,.opt:active,.chip:active{transform:scale(.97)}
+.ic{border:0;background:var(--bg);border-radius:12px;width:44px;height:44px;font-size:20px;cursor:pointer;margin-left:6px;flex:none}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}.r>.opt{flex:1}.ctr{text-align:center}
+.big{font-family:Inter,"Noto Sans SC",sans-serif;font-size:30px;font-weight:500;line-height:1.25}.ph{font-family:"Noto Sans",Inter,sans-serif;color:var(--pr);font-weight:600}.id,.mu{font-family:Inter,"Noto Sans SC",sans-serif;color:var(--mu)}.hero .mu{color:#e8e9ff}
+.t1{color:#e11d48}.t2{color:#d97706}.t3{color:#16a34a}.t4{color:#2563eb}
+.gd,.ex{margin-top:12px;padding:12px;background:var(--bg);border-radius:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border-radius:16px;border:2px solid var(--bd);background:var(--card);cursor:pointer;transition:transform .15s,border-color .15s}
+.tile{text-align:center}.tile b{display:block;font-size:30px}
+.opt.ok{border-color:var(--ok);background:#16a34a22}.opt.no{border-color:var(--no);background:#e11d4822}.opt.sel{border-color:var(--pr)}
+.okc{border-color:var(--ok)}.noc{border-color:var(--no)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.chip{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:9px 14px;cursor:pointer;margin:2px}.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.in{width:100%;padding:13px;border-radius:12px;border:2px solid var(--bd);background:var(--card);margin-bottom:8px}
+.bar{height:12px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pr),var(--pu));transition:width .5s}
+.slot{min-height:56px;display:flex;flex-wrap:wrap;gap:4px}
+.bub{max-width:88%;padding:10px 12px;border-radius:16px;margin:8px 0;animation:up .3s}.ai{background:var(--card);border:1px solid var(--bd)}.me{background:linear-gradient(135deg,var(--pr),var(--pu));color:#fff;margin-left:auto}.me .ph,.me .id{color:#e8e9ff}
+.fl{animation:fl 1.3s infinite ease-in-out;transform-origin:50% 90%}@keyframes fl{50%{transform:scale(1.1) rotate(-4deg)}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;padding:5px 0;cursor:pointer;border-radius:12px}nav button b{display:block;font-size:22px}nav .on{color:var(--pr)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1b2150;color:#fff;padding:11px 16px;border-radius:14px;max-width:88%;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;text-align:center}#toast.on{opacity:1}
+</style></head><body>
+<header><div class="logo">Lingua<span>Master</span></div><div class="lang"><button data-a="lang" data-v="zh">中文</button><button data-a="lang" data-v="en">EN</button></div></header>
+<main id="app"></main>
+<nav><button data-a="tab" data-v="home"><b>🏠</b>Beranda</button><button data-a="tab" data-v="learn"><b>📚</b>Belajar</button><button data-a="tab" data-v="vocab"><b>📖</b>Kosakata</button><button data-a="tab" data-v="speak"><b>🎤</b>Bicara</button><button data-a="tab" data-v="quiz"><b>🧩</b>Kuis</button><button data-a="tab" data-v="me"><b>👤</b>Profil</button></nav>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),sh=a=>[...a].sort(()=>Math.random()-.5);
+const LG={zh:'zh-CN',en:'en-US'},LN={zh:'Bahasa Mandarin 中文',en:'Bahasa Inggris'};
+const CATS=[['sehari','Kata Sehari-hari','🗣️','Pemula','Sapaan dan kata yang paling sering dipakai. Ucapkan keras-keras dan ulangi 3 kali.'],['angka','Angka & Waktu','🔢','Pemula','Angka dipakai untuk harga, jam, dan umur. Hafalkan dari yang kecil dulu.'],['keluarga','Keluarga','👨‍👩‍👧','Pemula','Kata untuk anggota keluarga. Berguna saat berkenalan.'],['makanan','Makanan & Minuman','🍚','Menengah','Kata penting untuk memesan makanan dan minuman.'],['sekolah','Sekolah','🎒','Menengah','Kata di kelas: guru, murid, dan benda belajar.'],['intro','Perkenalan Diri','👋','Menengah','Kalimat dasar untuk menyebut nama, asal, dan menyapa orang baru.'],['percakap','Percakapan Sehari-hari','💬','Mahir','Ungkapan praktis saat berbelanja, minta maaf, dan saat belum paham.']];
+// Tambah materi: cukup tambah baris baru (kategori|kata|fonetik|arti|panduan|contoh (dipisah spasi)|pinyin contoh|arti contoh)
+const RAW={zh:`
+sehari|你好|nǐ hǎo|Halo|ni hau; kedua suku kata nada 3|你好 朋友|nǐhǎo péngyou|Halo, teman
+sehari|谢谢|xièxie|Terima kasih|sye-sye; pertama nada 4, kedua netral (ringan)|谢谢 老师|xièxie lǎoshī|Terima kasih, Guru
+sehari|再见|zàijiàn|Sampai jumpa|cai-jyen; keduanya nada 4 (turun tajam)|老师 再见|lǎoshī zàijiàn|Sampai jumpa, Guru
+angka|一|yī|Satu|i; nada 1 (datar tinggi)|我 有 一 本 书|wǒ yǒu yì běn shū|Saya punya satu buku
+angka|十|shí|Sepuluh|shi (ujung lidah digulung); nada 2 (naik)|十 个 学生|shí ge xuésheng|Sepuluh murid
+angka|三点|sān diǎn|Jam tiga|san dyen; san nada 1, dian nada 3|现在 三点|xiànzài sān diǎn|Sekarang jam tiga
+keluarga|妈妈|māma|Ibu|ma-ma; pertama nada 1, kedua netral|这 是 我 妈妈|zhè shì wǒ māma|Ini ibu saya
+keluarga|爸爸|bàba|Ayah|ba-ba; nada 4 lalu netral|我 爸爸 很 高|wǒ bàba hěn gāo|Ayah saya tinggi
+keluarga|哥哥|gēge|Kakak laki-laki|ge-ge; nada 1 lalu netral|他 是 我 哥哥|tā shì wǒ gēge|Dia kakak laki-laki saya
+makanan|水|shuǐ|Air|swei; nada 3 (turun-naik)|我 要 水|wǒ yào shuǐ|Saya mau air
+makanan|米饭|mǐfàn|Nasi|mi-fan; nada 3 lalu 4|我 爱 吃 米饭|wǒ ài chī mǐfàn|Saya suka makan nasi
+makanan|茶|chá|Teh|cha; nada 2 (naik)|请 喝 茶|qǐng hē chá|Silakan minum teh
+sekolah|老师|lǎoshī|Guru|lau-sy; nada 3 lalu 1|她 是 老师|tā shì lǎoshī|Dia seorang guru
+sekolah|学生|xuésheng|Murid|sye-sheng; nada 2 lalu netral|我 是 学生|wǒ shì xuésheng|Saya murid
+sekolah|书|shū|Buku|su; nada 1 (datar tinggi)|这 是 书|zhè shì shū|Ini buku
+intro|我叫|wǒ jiào|Nama saya|wo jiau; nada 3 lalu 4|我 叫 小明|wǒ jiào Xiǎomíng|Nama saya Xiaoming
+intro|印尼人|Yìnní rén|Orang Indonesia|yin-ni ren; nada 4, 2, 2|我 是 印尼人|wǒ shì Yìnní rén|Saya orang Indonesia
+intro|认识你|rènshi nǐ|Kenal kamu|ren-sy ni; nada 4, netral, 3|很 高兴 认识 你|hěn gāoxìng rènshi nǐ|Senang bertemu denganmu
+percakap|多少钱|duōshao qián|Berapa harganya|two-sau chyen; nada 1, netral, 2|这个 多少钱|zhège duōshao qián|Berapa harga ini?
+percakap|对不起|duìbuqǐ|Maaf|twei-bu-chi; nada 4, netral, 3|对不起 老师|duìbuqǐ lǎoshī|Maaf, Guru
+percakap|我不懂|wǒ bù dǒng|Saya tidak mengerti|wo bu tung; nada 3, 4, 3|对不起 我 不 懂|duìbuqǐ wǒ bù dǒng|Maaf, saya tidak mengerti`,
+en:`
+sehari|hello|/həˈloʊ/|Halo|he-LOU; tekanan di suku kata ke-2|Hello my friend||Halo, temanku
+sehari|thank you|/ˈθæŋk juː/|Terima kasih|SENK yu; "th" = lidah di antara gigi|Thank you teacher||Terima kasih, Guru
+sehari|goodbye|/ɡʊdˈbaɪ/|Sampai jumpa|gud-BAI|Goodbye see you tomorrow||Sampai jumpa, sampai besok
+angka|one|/wʌn/|Satu|wan (bukan "on")|I have one book||Saya punya satu buku
+angka|ten|/ten/|Sepuluh|ten; e seperti "e" pada "enak"|There are ten students||Ada sepuluh murid
+angka|three o'clock|/θriː əˈklɑːk/|Jam tiga|sri o-KLAK; "th" lidah di antara gigi|It is three o'clock||Sekarang jam tiga
+keluarga|mother|/ˈmʌðər/|Ibu|MA-dher; "th" lembut, lidah di antara gigi|This is my mother||Ini ibu saya
+keluarga|father|/ˈfɑːðər/|Ayah|FA-dher; a panjang|My father is tall||Ayah saya tinggi
+keluarga|brother|/ˈbrʌðər/|Saudara laki-laki|BRA-dher|He is my brother||Dia saudara laki-laki saya
+makanan|water|/ˈwɔːtər/|Air|WO-ter|I want water||Saya mau air
+makanan|rice|/raɪs/|Nasi|rais|I like rice||Saya suka nasi
+makanan|tea|/tiː/|Teh|ti (i panjang)|Tea please||Teh, tolong
+sekolah|teacher|/ˈtiːtʃər/|Guru|TI-cher|She is a teacher||Dia seorang guru
+sekolah|student|/ˈstuːdənt/|Murid|STU-den|I am a student||Saya murid
+sekolah|book|/bʊk/|Buku|buk (u pendek)|This is a book||Ini buku
+intro|my name is|/maɪ neɪm ɪz/|Nama saya|mai nem iz|My name is Budi||Nama saya Budi
+intro|from Indonesia|/frʌm ˌɪndəˈniːʒə/|Dari Indonesia|from in-do-NI-zya|I am from Indonesia||Saya dari Indonesia
+intro|nice to meet you|/naɪs tə miːt juː/|Senang bertemu|nais tu mit yu|Nice to meet you||Senang bertemu denganmu
+percakap|how much|/haʊ mʌtʃ/|Berapa harganya|hau mach|How much is this||Berapa harga ini
+percakap|sorry|/ˈsɑːri/|Maaf|SO-ri|Sorry teacher||Maaf, Guru
+percakap|I don't understand|/aɪ doʊnt ˌʌndərˈstænd/|Saya tidak mengerti|ai dont an-der-STEND|Sorry I don't understand||Maaf, saya tidak mengerti`};
+const D={};for(const l in RAW)D[l]=RAW[l].trim().split('\n').map(r=>{const a=r.split('|'),tk=a[5].split(' ');return{c:a[0],w:a[1],p:a[2],i:a[3],g:a[4],tk,e:tk.join(l=='zh'?'':' '),ep:a[6],ei:a[7]}});
+const AI={zh:{n:'林 (Lín)',av:'👩‍🏫'},en:{n:'Emma',av:'🧑‍🏫'}};
+// langkah: [AI, pinyin, arti, jawaban benar, pinyin, arti, jawaban salah, pinyin, arti]
+const CV={zh:[{t:'Memperkenalkan diri',s:[['你好！我叫林。你叫什么名字？','Nǐ hǎo! Wǒ jiào Lín. Nǐ jiào shénme míngzi?','Halo! Namaku Lin. Siapa namamu?','我叫小明。','Wǒ jiào Xiǎomíng.','Namaku Xiaoming.','再见！','Zàijiàn!','Sampai jumpa!'],['很高兴认识你！你是哪国人？','Hěn gāoxìng rènshi nǐ! Nǐ shì nǎ guó rén?','Senang bertemu! Kamu orang mana?','我是印尼人。','Wǒ shì Yìnní rén.','Saya orang Indonesia.','我要水。','Wǒ yào shuǐ.','Saya mau air.']]},
+{t:'Berbelanja',s:[['欢迎！你要买什么？','Huānyíng! Nǐ yào mǎi shénme?','Selamat datang! Mau beli apa?','我要一本书。','Wǒ yào yì běn shū.','Saya mau satu buku.','我叫小明。','Wǒ jiào Xiǎomíng.','Namaku Xiaoming.'],['一本书，二十块。','Yì běn shū, èrshí kuài.','Satu buku, dua puluh yuan.','好的，谢谢！','Hǎo de, xièxie!','Baik, terima kasih!','我是印尼人。','Wǒ shì Yìnní rén.','Saya orang Indonesia.']]},
+{t:'Memesan makanan',s:[['你想吃什么？','Nǐ xiǎng chī shénme?','Kamu mau makan apa?','我想吃米饭。','Wǒ xiǎng chī mǐfàn.','Saya mau makan nasi.','她是老师。','Tā shì lǎoshī.','Dia seorang guru.'],['要喝什么？','Yào hē shénme?','Mau minum apa?','请给我茶。','Qǐng gěi wǒ chá.','Tolong beri saya teh.','这是我妈妈。','Zhè shì wǒ māma.','Ini ibu saya.']]}],
+en:[{t:'Memperkenalkan diri',s:[['Hi! My name is Emma. What is your name?','','Halo! Namaku Emma. Siapa namamu?','My name is Budi.','','Namaku Budi.','Goodbye!','','Sampai jumpa!'],['Nice to meet you! Where are you from?','','Senang bertemu! Kamu dari mana?','I am from Indonesia.','','Saya dari Indonesia.','I want water.','','Saya mau air.']]},
+{t:'Berbelanja',s:[['Welcome! What do you want to buy?','','Selamat datang! Mau beli apa?','I want a book.','','Saya mau sebuah buku.','My name is Budi.','','Namaku Budi.'],['It is ten dollars.','','Harganya sepuluh dolar.','Okay, thank you!','','Baik, terima kasih!','I am from Indonesia.','','Saya dari Indonesia.']]},
+{t:'Memesan makanan',s:[['What do you want to eat?','','Kamu mau makan apa?','I want rice, please.','','Saya mau nasi, tolong.','She is a teacher.','','Dia seorang guru.'],['And what do you want to drink?','','Lalu mau minum apa?','Tea, please.','','Teh, tolong.','This is my mother.','','Ini ibu saya.']]}]};
+const DEF=()=>({lang:'zh',learned:{},done:{},hist:[],scores:[],st:{n:0,last:''},td:{d:'',c:0},goal:10}),KEY='linguamaster.v1';
+let S=DEF();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const V={tab:'home',les:null,cat:'all',sub:'say',si:0,cv:null,res:'',rs:0,ms:[],op:null,st:0,fb:'',dn:0};let Q=null;
+const day=o=>new Date(Date.now()+(o||0)*864e5).toLocaleDateString('sv'),dc=()=>S.td.d==day()?S.td.c:0,streak=()=>S.st.last==day()||S.st.last==day(-1)?S.st.n:0;
+function act(n,m){const t=day();if(S.td.d!=t)S.td={d:t,c:0};if(S.st.last!=t){S.st.n=S.st.last==day(-1)?S.st.n+1:1;S.st.last=t}S.td.c+=n;if(m){S.hist.unshift({t:Date.now(),m});S.hist=S.hist.slice(0,40)}save()}
+const fc=n=>n<100?'#ef4444':n<200?'#a855f7':n<500?'#6d28d9':'#3b82f6';
+const flame=(n,s)=>`<svg class="fl" width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${fc(n)}" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 2 2 1-2 1-5 1-8z"/><path fill="#fff" opacity=".5" d="M12 22a3 3 0 0 1-3-3c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-3 3z"/></svg>`;
+const nxt=n=>n<100?`${100-n} hari lagi api jadi ungu`:n<200?`${200-n} hari lagi api jadi violet`:n<500?`${500-n} hari lagi api jadi biru`:'Api biru! Pertahankan!';
+const pyc=p=>esc(p).replace(/[āēīōūǖ]/g,m=>`<b class=t1>${m}</b>`).replace(/[áéíóúǘ]/g,m=>`<b class=t2>${m}</b>`).replace(/[ǎěǐǒǔǚ]/g,m=>`<b class=t3>${m}</b>`).replace(/[àèìòùǜ]/g,m=>`<b class=t4>${m}</b>`);
+const ab=t=>`<span style="display:flex"><button class="ic" data-a="say" data-t="${esc(t)}" aria-label="Putar suara">🔊</button><button class="ic" data-a="slow" data-t="${esc(t)}" aria-label="Putar pelan">🐢</button></span>`;
+let tm;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),4000)}
+function say(t,slow){if(!('speechSynthesis' in window))return toast('Suara tidak didukung browser ini. Baca panduan pelafalan tertulis.');
+const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t),vs=ss.getVoices();u.lang=LG[S.lang];u.rate=slow?.5:.85;
+const v=vs.find(x=>x.lang.replace('_','-')==u.lang)||vs.find(x=>x.lang.slice(0,2)==u.lang.slice(0,2));if(v)u.voice=v;else if(vs.length)toast('Suara '+LN[S.lang]+' belum terpasang. Pasang di Pengaturan HP > Bahasa > Output text-to-speech.');
+u.onerror=()=>toast('Suara gagal diputar. Periksa volume dan data suara.');ss.cancel();ss.speak(u)}
+const wc=w=>{const z=S.lang=='zh';return `<div class="card"><div class="r"><div><div class="big">${esc(w.w)}</div><div class="ph">${z?pyc(w.p):esc(w.p)}</div><div class="id">${esc(w.i)}</div></div>${ab(w.w)}</div><div class="gd">💡 Cara baca: <b>${esc(w.g)}</b></div><div class="ex"><div class="r"><div><b>${esc(w.e)}</b>${z?`<br><span class="ph">${pyc(w.ep)}</span>`:''}<br><span class="id">${esc(w.ei)}</span></div>${ab(w.e)}</div></div></div>`};
+const TIP={zh:`<p class="mu">Nada: <b class=t1>ā</b> 1 datar tinggi · <b class=t2>á</b> 2 naik · <b class=t3>ǎ</b> 3 turun-naik · <b class=t4>à</b> 4 turun tajam · tanpa tanda = netral (ringan, pendek)</p>`,en:`<p class="mu">Huruf KAPITAL pada panduan = suku kata bertekanan (diucapkan lebih keras dan panjang).</p>`};
+const VIEWS={};
+VIEWS.home=()=>{const n=streak(),ni=CATS.findIndex(c=>!S.done[S.lang+c[0]]),p=Math.min(100,dc()/S.goal*100);
+return `<div class="card hero"><div class="r"><div><h2>Halo! 👋</h2>Belajar ${LN[S.lang]}</div><div class="ctr">${flame(n,60)}<b style="font-size:22px">${n}</b></div></div><div class="mu">🔥 Streak ${n} hari · ${nxt(n)}</div></div>
+<div class="card"><div class="r"><b>Target harian</b><span>${dc()}/${S.goal}</span></div><div class="bar"><i style="width:${p}%"></i></div><p class="mu" style="margin:8px 0 0">${dc()>=S.goal?'Target tercapai! 🎉':'Jawab soal, berlatih bicara, atau bercakap untuk mengisi target.'}</p></div>
+${ni<0?'<div class="card">🏆 Semua materi selesai! Ulangi lewat Kuis.</div>':`<button class="btn" data-a="lesson" data-v="${ni}">Lanjut: ${CATS[ni][2]} ${CATS[ni][1]}</button>`}
+<div class="grid" style="margin-top:12px">${[['vocab','📖','Kosakata'],['speak','🎤','Latihan berbicara'],['chat','💬','Percakapan AI'],['quiz','🧩','Kuis']].map(t=>`<button class="opt tile" data-a="go" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('')}</div>`};
+VIEWS.learn=()=>{if(V.les==null)return `<h2>Belajar</h2>`+CATS.map((c,i)=>{const d=S.done[S.lang+c[0]];return `<button class="opt r" data-a="lesson" data-v="${i}"><span><b>${c[2]} ${c[1]}</b><br><span class="mu">${c[3]} · ${D[S.lang].filter(w=>w.c==c[0]).length} kata</span></span><span>${d!=null?'✅ '+d:'▶'}</span></button>`}).join('');
+const c=CATS[V.les];return `<button class="btn g" data-a="back">← Semua materi</button><h2>${c[2]} ${c[1]}</h2><div class="card">${c[4]}${TIP[S.lang]}</div>${D[S.lang].filter(w=>w.c==c[0]).map(wc).join('')}<button class="btn" data-a="startq" data-v="${V.les}">Mulai latihan ✍️</button>`};
+const vl=q=>{q=q.toLowerCase();return D[S.lang].filter(w=>(V.cat=='all'||w.c==V.cat)&&(w.w+w.p+w.i).toLowerCase().includes(q)).map(wc).join('')||'<p class="mu">Tidak ditemukan.</p>'};
+VIEWS.vocab=()=>`<h2>Kosakata ${LN[S.lang]}</h2><input id="q" class="in" placeholder="Cari kata atau arti…"><div class="chips"><button class="chip ${V.cat=='all'?'on':''}" data-a="cat" data-v="all">Semua</button>${CATS.map(c=>`<button class="chip ${V.cat==c[0]?'on':''}" data-a="cat" data-v="${c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>${TIP[S.lang]}<div id="vl">${vl('')}</div>`;
+const lev=(a,b)=>{const d=[...Array(a.length+1)].map((_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
+const cur=()=>D[S.lang][V.si%D[S.lang].length],SRC=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function grade(h){const w=cur(),z=S.lang=='zh',n=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,'').trim(),t=n(w.e),x=n(h||''),T=z?[...t.replace(/\s/g,'')]:t.split(/\s+/),X=z?[...x.replace(/\s/g,'')]:x.split(/\s+/),sc=Math.round(100*(1-lev(T,X)/Math.max(T.length,X.length,1))),miss=[...new Set(T.filter(a=>!X.includes(a)))];
+const tips=miss.map(m=>{const v=D[S.lang].find(d=>z?d.w.includes(m):d.w.toLowerCase().split(' ').includes(m));return `• <b>${esc(m)}</b>: ${v?esc(v.g):'belum terdengar jelas, ucapkan lebih pelan'}`}).join('<br>');
+V.res=`<div class="card"><div class="big">${sc}% ${sc>=85?'🌟':sc>=60?'👍':'💪'}</div><p>Terdengar: <b>${esc(h||'(tidak ada suara)')}</b></p><p>${sc>=85?'Hebat! Pelafalanmu jelas.':sc>=60?'Hampir benar! Perbaiki bagian ini:':'Coba lagi pelan-pelan. Putar 🐢 dulu, lalu tiru.'}</p>${miss.length&&sc<100?`<p>${tips}</p>`:''}${z&&sc<85?'<p class="mu">Perhatikan nada (warna pada pinyin).</p>':''}</div>`;act(1,`Latihan berbicara ${sc}%: ${w.e}`);$('#rs').innerHTML=V.res}
+const sayV=()=>{const w=cur(),z=S.lang=='zh';return `<div class="card"><p class="mu">Ucapkan kalimat ini (${V.si%D[S.lang].length+1}/${D[S.lang].length}):</p><div class="r"><div><div class="big" style="font-size:24px">${esc(w.e)}</div>${z?`<div class="ph">${pyc(w.ep)}</div>`:''}<div class="id">${esc(w.ei)}</div></div>${ab(w.e)}</div></div>
+<button id="mic" class="btn" data-a="mic">🎤 Tekan & bicara</button>${SRC()?'':`<div class="card"><p class="mu">Browser ini belum mendukung pengenalan suara (gunakan Chrome Android). Sementara, ketik ucapanmu:</p><input id="ti" class="in" placeholder="Ketik yang kamu ucapkan"><button class="btn g" data-a="chk">Periksa</button></div>`}<div id="rs">${V.res}</div><div class="grid"><button class="btn g" data-a="nx" data-v="-1">← Sebelumnya</button><button class="btn g" data-a="nx" data-v="1">Berikutnya →</button></div>`};
+function nextAI(){const s=CV[S.lang][V.cv].s[V.st];if(!s)return V.op=null;V.ms.push({ai:1,z:s[0],p:s[1],i:s[2]});V.op=sh([{z:s[3],p:s[4],i:s[5],ok:1},{z:s[6],p:s[7],i:s[8],ok:0}]);V.fb=''}
+function chat(){const L=CV[S.lang],a=AI[S.lang],z=S.lang=='zh';if(V.cv==null)return `<h3>Pilih percakapan dengan ${a.av} ${a.n}</h3>`+L.map((c,i)=>`<button class="opt" data-a="cv" data-v="${i}"><b>💬 ${c.t}</b><br><span class="mu">${c.s.length} giliran</span></button>`).join('');
+const b=m=>`<div class="bub ${m.ai?'ai':'me'}"><div class="r"><div><b>${esc(m.z)}</b>${z?`<br><span class="ph">${pyc(m.p)}</span>`:''}<br><span class="id">${esc(m.i)}</span></div>${m.ai?ab(m.z):''}</div></div>`;
+return `<button class="btn g" data-a="cvb">← Pilih percakapan</button><div class="card"><b>${a.av} ${a.n}</b> <span class="mu">· teman latihanmu · ${L[V.cv].t}</span></div>${V.ms.map(b).join('')}${V.op?`<p class="mu">Pilih balasanmu:</p>${V.op.map((o,i)=>`<div class="r"><button class="opt ${o.bad?'no':''}" data-a="pk" data-v="${i}" ${o.bad?'disabled':''}><b>${esc(o.z)}</b>${z?`<br><span class="ph">${pyc(o.p)}</span>`:''}<br><span class="id">${esc(o.i)}</span></button>${ab(o.z)}</div>`).join('')}<p style="color:var(--no)">${V.fb}</p>`:`<div class="card ctr"><div class="big">🎉</div>Percakapan selesai! Hebat.<button class="btn" data-a="cv" data-v="${V.cv}">Ulangi</button></div>`}`}
+VIEWS.speak=()=>`<div class="chips"><button class="chip ${V.sub=='say'?'on':''}" data-a="sub" data-v="say">🎤 Ucapan</button><button class="chip ${V.sub=='chat'?'on':''}" data-a="sub" data-v="chat">💬 Percakapan AI</button></div>`+(V.sub=='say'?sayV():chat());
+const QT=[['mix','🎲','Campuran','Semua jenis soal'],['mc','🔤','Pilihan ganda','Pilih arti kata'],['match','🔗','Cocokkan kata','Pasangkan kata dan arti'],['order','🧱','Susun kalimat','Urutkan kata'],['listen','👂','Dengar lalu pilih','Pilih kata dari audio'],['sound','🔊','Tebak dari suara','Dengar, pilih artinya']];
+VIEWS.quiz=()=>Q?qv():`<h2>Kuis ${LN[S.lang]}</h2>`+QT.map(t=>`<button class="opt" data-a="qs" data-v="${t[0]}"><b>${t[1]} ${t[2]}</b><br><span class="mu">${t[3]}</span></button>`).join('');
+function mk(w,t,ps){const all=D[S.lang],o=(k,f)=>sh([w,...sh(all.filter(x=>x!=w&&x[k]!=w[k])).slice(0,3)]).map(x=>({l:f(x),ok:x==w})),z=S.lang=='zh';
+if(t=='mc')return{t,w,h:'Apa arti kata ini?',big:1,op:o('i',x=>esc(x.i))};
+if(t=='listen')return{t,w,h:'Dengarkan, lalu pilih kata yang kamu dengar',au:w.w,op:o('w',x=>esc(x.w)+(z?` <small>${esc(x.p)}</small>`:''))};
+if(t=='sound')return{t,w,h:'Tebak arti kata dari suaranya',au:w.w,op:o('i',x=>esc(x.i))};
+if(t=='order')return{t,w,h:'Susun kalimat: “'+w.ei+'”',tk:sh(w.tk.map((x,i)=>[x,i])),sel:[]};
+const pr=[w,...sh(ps.filter(x=>x!=w)).slice(0,2)];return{t,w,h:'Cocokkan kata dengan artinya',pr,rs:sh(pr.map((x,i)=>i)),sd:[],L:-1,er:0}}
+function startQ(pool,types,n,tag,ci){const ps=sh(pool),qs=[];for(let i=0;i<n;i++)qs.push(mk(ps[i%ps.length],types[i%types.length],ps));Q={qs,i:0,ok:0,tag,ci,args:[pool,types,n,tag,ci]};V.tab='quiz';render(1)}
+function qv(){if(Q.i>=Q.qs.length)return qend();const q=Q.qs[Q.i],z=S.lang=='zh';
+let b=`<div class="r"><b>Soal ${Q.i+1}/${Q.qs.length}</b><button class="chip" data-a="qx">✕ Keluar</button></div><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="card"><p class="mu">${esc(q.h)}</p>`;
+if(q.big)b+=`<div class="r"><div><div class="big">${esc(q.w.w)}</div><div class="ph">${z?pyc(q.w.p):esc(q.w.p)}</div></div>${ab(q.w.w)}</div>`;
+if(q.au)b+=`<div class="r"><button class="btn" data-a="say" data-t="${esc(q.au)}">🔊 Putar suara</button><button class="ic" data-a="slow" data-t="${esc(q.au)}">🐢</button></div>`;
+b+='</div>';
+if(q.op)b+=q.op.map((o,i)=>`<button class="opt ${q.fin?(o.ok?'ok':q.pk==i?'no':''):''}" data-a="qa" data-v="${i}">${o.l}</button>`).join('');
+if(q.t=='order')b+=`<div class="card slot">${q.sel.map(i=>`<button class="chip on" data-a="ou" data-v="${i}">${esc(q.w.tk[i])}</button>`).join('')||'<span class="mu">Ketuk kata di bawah…</span>'}</div><div>${q.tk.filter(x=>!q.sel.includes(x[1])).map(x=>`<button class="chip" data-a="ot" data-v="${x[1]}">${esc(x[0])}</button>`).join('')}</div>${q.fin?'':`<button class="btn" data-a="oc" ${q.sel.length<q.w.tk.length?'disabled':''}>Periksa</button>`}`;
+if(q.t=='match')b+=`<div class="grid"><div>${q.pr.map((x,i)=>`<button class="opt ${q.sd.includes(i)?'ok':q.L==i?'sel':''}" data-a="ml" data-v="${i}" ${q.sd.includes(i)?'disabled':''}>${esc(x.w)}${z?` <small>${esc(x.p)}</small>`:''}</button>`).join('')}</div><div>${q.rs.map(i=>`<button class="opt ${q.sd.includes(i)?'ok':''}" data-a="mr" data-v="${i}" ${q.sd.includes(i)?'disabled':''}>${esc(q.pr[i].i)}</button>`).join('')}</div></div>`;
+if(q.fin){const cor=q.t=='order'?q.w.e:q.t=='listen'?q.w.w:q.w.i;b+=`<div class="card ${q.good?'okc':'noc'}"><b>${q.good?'✅ Benar!':'❌ Belum tepat'}</b><br>${q.good?'':`Jawaban benar: <b>${esc(cor)}</b><br>`}${esc(q.w.w)} (${esc(q.w.p)}) = ${esc(q.w.i)}</div><button class="btn" data-a="qn">${Q.i+1<Q.qs.length?'Lanjut →':'Lihat hasil'}</button>`}
+return b}
+function fin(g){const q=Q.qs[Q.i];q.fin=1;q.good=g;if(g){Q.ok++;(q.pr||[q.w]).forEach(x=>S.learned[S.lang+'|'+x.w]=1)}act(1);render()}
+function qend(){const p=Math.round(Q.ok/Q.qs.length*100),ls=Q.ci!=null,c=ls&&CATS[Q.ci];if(!Q.sv){Q.sv=1;S.scores.push({t:Date.now(),tag:Q.tag,p});if(ls&&p>=60){S.done[S.lang+c[0]]=Math.max(S.done[S.lang+c[0]]||0,p);D[S.lang].filter(w=>w.c==c[0]).forEach(w=>S.learned[S.lang+'|'+w.w]=1)}act(0,`${Q.tag}: nilai ${p}`)}
+return `<div class="card ctr"><div class="big">${p>=80?'🏆':p>=50?'👍':'💪'} ${p}</div><p>${Q.ok} dari ${Q.qs.length} benar</p><p>${ls?(p>=60?'Materi selesai ✅':'Nilai minimal 60 untuk menyelesaikan materi. Ulangi ya!'):p>=80?'Luar biasa!':'Terus berlatih, kamu pasti bisa!'}</p></div><button class="btn" data-a="qr">🔁 Ulangi</button><button class="btn g" data-a="qx">Selesai</button>`}
+VIEWS.me=()=>{const n=streak(),ls=l=>Object.keys(S.learned).filter(k=>k.startsWith(l+'|')).length,L=ls(S.lang),T=D[S.lang].length,dn=Object.keys(S.done).filter(k=>k.startsWith(S.lang)).length,avg=S.scores.length?Math.round(S.scores.reduce((a,b)=>a+b.p,0)/S.scores.length):0,pr=Math.round((L/T+dn/CATS.length)*50);
+const st=(a,b)=>`<div class="card ctr" style="margin:0"><div class="big">${a}</div><span class="mu">${b}</span></div>`;
+return `<h2>Profil & Progres · ${LN[S.lang]}</h2><div class="card"><div class="r"><b>Kemajuan</b><b>${pr}%</b></div><div class="bar"><i style="width:${pr}%"></i></div></div><div class="grid" style="margin-bottom:12px">${st(L+'/'+T,'Kosakata dipelajari')}${st(dn+'/'+CATS.length,'Materi selesai')}${st(avg,'Nilai rata-rata')}${st(S.hist.length,'Aktivitas tercatat')}</div>
+<div class="card ctr">${flame(n,72)}<div class="big">${n} hari</div><p class="mu">${nxt(n)}</p><div class="r" style="justify-content:center">${[['#ef4444','1-99'],['#a855f7','100-199'],['#6d28d9','200-499'],['#3b82f6','500+']].map(f=>`<div style="opacity:${fc(n)==f[0]?1:.35}"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="${f[0]}" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 2 2 1-2 1-5 1-8z"/></svg><br><small>${f[1]}</small></div>`).join('')}</div></div>
+<div class="card"><b>Target harian (jawaban/aktivitas)</b><div class="chips">${[5,10,20].map(g=>`<button class="chip ${S.goal==g?'on':''}" data-a="goal" data-v="${g}">${g}</button>`).join('')}</div></div>
+<div class="card"><b>Riwayat belajar</b>${S.hist.length?S.hist.slice(0,12).map(h=>`<div class="mu" style="padding:5px 0;border-bottom:1px solid var(--bd)">${new Date(h.t).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})} · ${esc(h.m)}</div>`).join(''):'<p class="mu">Belum ada riwayat. Mulai belajar!</p>'}</div>
+<button class="btn ${V.rs?'on':'g'}" data-a="rs">${V.rs?'Ketuk lagi untuk menghapus semua progres':'Reset progres'}</button>`};
+const A={tab:v=>{V.tab=v;V.les=null;render(1)},go:v=>{if(v=='chat'){V.tab='speak';V.sub='chat';V.cv=null}else V.tab=v;render(1)},
+lang:v=>{S.lang=v;save();Q=null;V.les=null;V.cv=null;V.si=0;V.res='';render(1)},sub:v=>{V.sub=v;V.cv=null;render()},cat:v=>{V.cat=v;render()},
+lesson:v=>{V.tab='learn';V.les=+v;render(1)},back:()=>{V.les=null;render(1)},say:(v,t)=>say(t),slow:(v,t)=>say(t,1),
+nx:v=>{const n=D[S.lang].length;V.si=(V.si+ +v+n)%n;V.res='';render()},chk:()=>grade($('#ti').value),
+mic:()=>{const R=SRC();if(!R)return toast('Pengenalan suara tidak didukung. Buka dengan Chrome Android atau ketik ucapanmu.');const r=new R(),b=$('#mic');r.lang=LG[S.lang];b.classList.add('on');b.textContent='🎙️ Mendengarkan… bicara sekarang';
+r.onresult=e=>grade(e.results[0][0].transcript);r.onerror=e=>toast(e.error=='not-allowed'?'Izin mikrofon ditolak. Aktifkan izin mikrofon untuk situs ini.':'Suara tidak terdeteksi, coba lagi.');r.onend=()=>{b.classList.remove('on');b.textContent='🎤 Tekan & bicara'};try{r.start()}catch(e){}},
+cv:v=>{V.cv=+v;V.st=0;V.ms=[];nextAI();render(1)},cvb:()=>{V.cv=null;render(1)},
+pk:v=>{const o=V.op[+v];if(!o.ok){o.bad=1;V.fb='Belum cocok dengan pertanyaan. Coba pilihan lain!';return render()}V.ms.push({ai:0,z:o.z,p:o.p,i:o.i});V.st++;nextAI();if(!V.op)act(3,'Percakapan: '+CV[S.lang][V.cv].t);else act(1);render()},
+qs:v=>startQ(D[S.lang],v=='mix'?['mc','listen','order','match','sound']:[v],8,'Kuis '+QT.find(t=>t[0]==v)[2]),
+startq:v=>{const c=CATS[+v];startQ(D[S.lang].filter(w=>w.c==c[0]),['mc','listen','sound','order','match'],5,'Latihan '+c[1],+v)},
+qa:v=>{const q=Q.qs[Q.i];if(!q.fin){q.pk=+v;fin(q.op[+v].ok)}},qn:()=>{Q.i++;render(1)},qr:()=>startQ(...Q.args),qx:()=>{const l=Q.ci!=null;Q=null;V.tab=l?'learn':'quiz';V.les=null;render(1)},
+ot:v=>{const q=Q.qs[Q.i];if(!q.fin){q.sel.push(+v);render()}},ou:v=>{const q=Q.qs[Q.i];if(!q.fin){q.sel=q.sel.filter(x=>x!=+v);render()}},oc:()=>{const q=Q.qs[Q.i];fin(q.sel.map(i=>q.w.tk[i]).join(' ')==q.w.tk.join(' '))},
+ml:v=>{Q.qs[Q.i].L=+v;render()},mr:v=>{const q=Q.qs[Q.i];if(q.L<0)return toast('Pilih kata di kiri dulu');if(+v==q.L){q.sd.push(q.L);q.L=-1;q.sd.length==q.pr.length?fin(q.er==0):render()}else{q.er++;q.L=-1;toast('Belum cocok, coba lagi');render()}},
+goal:v=>{S.goal=+v;save();render()},rs:()=>{if(!V.rs){V.rs=1;render()}else{const l=S.lang;S=DEF();S.lang=l;save();V.rs=0;Q=null;render()}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v,b.dataset.t)});
+function render(top){$('#app').innerHTML=VIEWS[V.tab]();document.querySelectorAll('[data-a=lang]').forEach(b=>b.classList.toggle('on',b.dataset.v==S.lang));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==V.tab));const q=$('#q');if(q)q.oninput=e=>$('#vl').innerHTML=vl(e.target.value);if(top)scrollTo(0,0)}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
